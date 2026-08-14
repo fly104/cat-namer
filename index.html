@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="喵喵起名器 · 原创可爱小猫ID生成器，适合绘画圈、角色设计、游戏昵称">
+<title>🐱 喵喵起名器 · 可爱小猫ID生成器</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(160deg, #ffe9f3 0%, #f6ecff 45%, #e9f4ff 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #5b4a63;
+    padding: 28px 16px 80px;
+  }
+  .paw { position: fixed; font-size: 22px; opacity: .30; pointer-events: none; z-index: 0; animation: floaty 6s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-10deg); } 50% { transform: translateY(-20px) rotate(12deg); } }
+
+  .wrap { max-width: 520px; margin: 0 auto; position: relative; z-index: 1; }
+
+  /* 头部 */
+  header { text-align: center; margin-bottom: 22px; }
+  header h1 { font-size: 30px; font-weight: 900; letter-spacing: 2px;
+    background: linear-gradient(90deg, #ff7eb6, #b388ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { margin-top: 6px; font-size: 13px; color: #a08aa8; letter-spacing: 1px; }
+
+  /* 风格选择 */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.85);
+    border: 2px solid transparent; font-size: 13px; color: #a08aa8; font-weight: 600; cursor: pointer; transition: all .2s; }
+  .chip.active { background: linear-gradient(135deg, #ff9ec7, #c9a8ff); color: #fff;
+    box-shadow: 0 4px 14px rgba(255,158,199,.45); }
+
+  /* 主卡片 */
+  .card { background: rgba(255,255,255,.92); border-radius: 28px; padding: 34px 22px 26px;
+    box-shadow: 0 12px 34px rgba(255,150,190,.25); text-align: center; backdrop-filter: blur(6px); }
+  .style-tag { display: inline-block; font-size: 12px; color: #b388ff; background: #f3ecff;
+    padding: 5px 14px; border-radius: 999px; font-weight: 700; letter-spacing: 1px; }
+  .name { font-size: clamp(32px, 9.5vw, 46px); font-weight: 900; margin: 20px 0 6px; line-height: 1.3;
+    background: linear-gradient(120deg, #ff7eb6 20%, #b388ff 80%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    word-break: break-all; padding: 0 6px; }
+  .name.pop { animation: pop .5s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .cat-emoji { font-size: 34px; margin-bottom: 20px; display: block; }
+  .hint { font-size: 12px; color: #c4b5cc; margin-bottom: 18px; }
+
+  .btn-main { width: 100%; padding: 16px; border: none; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(135deg, #ff9ec7, #c9a8ff); color: #fff; font-size: 18px; font-weight: 800;
+    letter-spacing: 4px; box-shadow: 0 8px 20px rgba(255,158,199,.5); transition: transform .15s; }
+  .btn-main:active { transform: scale(.96); }
+  .btn-main.spin span { display: inline-block; animation: dice .6s ease; }
+  @keyframes dice { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+
+  .btn-row { display: flex; gap: 12px; margin-top: 14px; }
+  .btn-sm { flex: 1; padding: 13px; border: none; border-radius: 999px; cursor: pointer;
+    background: #fff; color: #8a6d96; font-size: 15px; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(180,140,200,.18); transition: transform .15s; }
+  .btn-sm:active { transform: scale(.95); }
+  .btn-sm.liked { background: linear-gradient(135deg, #ff9ec7, #ff7eb6); color: #fff; }
+
+  /* 批量 */
+  .batch-toggle { display: block; margin: 16px auto 0; padding: 10px 22px; border-radius: 999px;
+    border: 2px dashed #c9a8ff; background: rgba(255,255,255,.6); color: #b388ff; font-size: 13px;
+    font-weight: 700; cursor: pointer; }
+  .batch-toggle.on { background: #c9a8ff; color: #fff; border-style: solid; }
+
+  .batch-list { margin-top: 16px; display: grid; gap: 10px; }
+  .batch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(255,255,255,.92); border-radius: 18px; padding: 13px 16px;
+    box-shadow: 0 4px 14px rgba(255,150,190,.18); cursor: pointer; }
+  .batch-item .bn { font-size: 17px; font-weight: 800; color: #ff7eb6; word-break: break-all; flex: 1; }
+  .batch-item .bt { font-size: 11px; color: #b3a0bb; flex: none; }
+  .mini-btn { flex: none; border: none; background: #f3ecff; width: 34px; height: 34px; border-radius: 50%;
+    font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .mini-btn:active { transform: scale(.9); }
+  .mini-btn.fav { background: #ffe3f0; }
+
+  /* 收藏 */
+  .fav-section { margin-top: 26px; }
+  .fav-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .fav-head h2 { font-size: 16px; color: #8a6d96; }
+  .fav-head .clear { border: none; background: none; color: #c4b5cc; font-size: 12px; cursor: pointer; }
+  .fav-empty { text-align: center; color: #c4b5cc; font-size: 13px; padding: 18px 0; }
+  .fav-list { display: grid; gap: 10px; }
+  .fav-item { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.8);
+    border-radius: 16px; padding: 12px 14px; box-shadow: 0 3px 10px rgba(180,140,200,.12); cursor: pointer; }
+  .fav-item .fn { flex: 1; font-size: 15px; font-weight: 700; color: #7a5f86; word-break: break-all; }
+  .fav-item .fx { border: none; background: none; color: #d9c8e0; font-size: 15px; cursor: pointer; flex: none; }
+
+  footer { text-align: center; margin-top: 34px; font-size: 12px; color: #c4b5cc; line-height: 1.8; }
+
+  /* toast */
+  .toast { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%) translateY(20px);
+    background: rgba(90,70,100,.92); color: #fff; padding: 11px 22px; border-radius: 999px;
+    font-size: 14px; opacity: 0; transition: all .3s; pointer-events: none; z-index: 99; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="paw" style="top:12%;left:8%">🐾</div>
+<div class="paw" style="top:30%;right:10%;animation-delay:1.2s">🐾</div>
+<div class="paw" style="top:62%;left:5%;animation-delay:2.4s">🐾</div>
+<div class="paw" style="top:80%;right:6%;animation-delay:3.1s">🐾</div>
+<div class="paw" style="top:48%;left:88%;animation-delay:0.6s">🐾</div>
+
+<div class="wrap">
+  <header>
+    <h1>🐱 喵喵起名器</h1>
+    <p>原创可爱小猫ID · 绘画圈 &amp; 角色设计专用</p>
+  </header>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="card" id="singleCard">
+    <span class="style-tag" id="styleTag">✨ 全部风格</span>
+    <div class="name" id="nameText">软fufu麻薯</div>
+    <span class="cat-emoji" id="catEmoji">😻</span>
+    <div class="hint">点下方按钮换一个 · 点❤️收藏</div>
+    <button class="btn-main" id="btnRandom"><span id="btnIcon">🎲</span> 换一个</button>
+    <div class="btn-row">
+      <button class="btn-sm" id="btnCopy">📋 复制</button>
+      <button class="btn-sm" id="btnFav">💖 收藏</button>
+    </div>
+  </div>
+
+  <button class="batch-toggle" id="batchToggle">🐾 一次来5只（批量模式）</button>
+  <div class="batch-list" id="batchList"></div>
+
+  <div class="fav-section" id="favSection">
+    <div class="fav-head">
+      <h2>🌟 我的收藏 <span id="favCount"></span></h2>
+      <button class="clear" id="btnClear">清空全部</button>
+    </div>
+    <div class="fav-empty" id="favEmpty">还没有收藏，遇到喜欢的喵名字就点 💖 吧</div>
+    <div class="fav-list" id="favList"></div>
+  </div>
+
+  <footer>
+    🐾 灵感来自每一只软fufu的小猫咪<br>
+    点一下名字 / 收藏条目也可以复制哦
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 词库 ---------------- */
+  var W = {
+    cuteAdj: ['软fufu','糯叽叽','奶fufu','蓬松松','毛绒绒','甜丝丝','圆滚滚','香喷喷','胖乎乎','水灵灵','亮晶晶','粉嘟嘟','暖乎乎','Q弹弹','糯糯','软软','甜甜','圆圆','香香','暖暖','肉肉','嘟嘟'],
+    softAdj: ['软软的','糯糯的','甜甜的','粉粉的','小小的','圆圆的','毛茸茸的','香香的','暖暖的','胖胖的','软乎乎','奶香奶香','香喷喷'],
+    catPart: ['肉垫','爪爪','尾巴','毛毛','耳朵','胡须','呼噜','喵呜','小圆脸','肚皮','后脑勺','小胡子','肉球','眼儿','腮帮子'],
+    food: ['麻薯','布丁','泡芙','慕斯','奶糖','棉花糖','汤圆','雪媚娘','糖葫芦','冰激凌','蛋糕','曲奇','可颂','舒芙蕾','大福','铜锣烧','甜甜圈','奶茶','奶盖','芋圆','波波','布蕾','果冻','蜜豆','蛋挞','马卡龙','糖霜','奶冻','糯米糍','蛋黄酥','米酿','糖炒栗子','玉米须须'],
+    nature: ['月亮','星星','云朵','露珠','彩虹','泡泡','铃铛','琥珀','星河','银河','晚风','晨曦','莓果','蜜桃','蓝莓','草莓','芋泥','豆乳','抹茶','可可','椰奶','蜂蜜','荔枝','樱桃','提拉米苏','玛德琳','雏菊','茉莉','樱花','枫糖','雨滴','雪球','夕阳'],
+    verb: ['打盹','晒太阳','踩奶','伸懒腰','打滚滚','咕噜咕噜','呼噜呼噜','黏人','撒娇','发呆','舔毛毛','伸爪爪','翻滚','眯眼睛','揣手手','窝窝头'],
+    ono: ['咕噜咕噜','呼噜呼噜','喵呜喵呜','咪呜','喵喵喵','啾咪','咕咕','噜噜','咕噜噜','咪咪喵'],
+    suf: ['酱','崽','子','宝宝','宝贝','同学','大人','殿下','小姐','大师','球','丸子','球球','猫猫','喵','咪','桑','太郎','团','糖','星','泡','豆豆','团子'],
+    en: ['Mochi','Pudding','Cream','Milk','Sugar','Cotton','Puff','Dango','Nyan','Purr','Boba','Latte','Cocoa','Mint','Biscuit','Cookie','Taro','Yuzu','Kiki','Momo','Miso','Sencha','Kuma','Usagi','Neko','Choco','Pomelo','Luna']
+  };
+
+  var CAT_EMOJI = ['😺','😸','😻','😽','🐱','😹','🙀','😾','😺','😻'];
+
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+  /* ---------------- 生成规则 ---------------- */
+  function genDie() {
+    var base = pick(W.cuteAdj) + pick(W.food.concat(W.catPart, W.nature));
+    return Math.random() < 0.35 ? base + pick(W.suf) : base;
+  }
+  function genSweet() {
+    var r = Math.random();
+    if (r < 0.4) return pick(W.nature) + pick(W.food);   // 蜜桃布丁
+    if (r < 0.7) return pick(W.food) + pick(W.food);     // 奶茶波波
+    return pick(W.softAdj) + pick(W.food);               // 软软的奶糖
+  }
+  function genHeal() {
+    var r = Math.random();
+    if (r < 0.6) return pick(W.nature) + pick(W.verb);   // 月亮打盹
+    return pick(W.ono) + '的' + pick(W.nature);          // 咕噜咕噜的云朵
+  }
+  function genMeow() {
+    return pick(W.ono) + pick(['喵','咪','酱','崽','团子','呼噜','喵酱','咪酱','团']);
+  }
+  function genMix() {
+    return pick(W.food.concat(W.nature, W.catPart)) + pick(W.en); // 团子Mochi
+  }
+
+  var STYLES = [
+    { key: 'all',  label: '✨ 全部',   fn: null },
+    { key: 'die',  label: '🍡 叠词软萌', fn: genDie },
+    { key: 'sweet',label: '🍰 甜点小食', fn: genSweet },
+    { key: 'heal', label: '🌙 治愈小景', fn: genHeal },
+    { key: 'meow', label: '🔔 拟声喵语', fn: genMeow },
+    { key: 'mix',  label: '🍬 中英混搭', fn: genMix }
+  ];
+
+  var currentStyle = 'all';
+
+  function pickFn() {
+    if (currentStyle === 'all') return pick(STYLES.slice(1)).fn;
+    for (var i = 0; i < STYLES.length; i++) if (STYLES[i].key === currentStyle) return STYLES[i].fn;
+    return genDie;
+  }
+  function styleLabel(key) {
+    for (var i = 0; i < STYLES.length; i++) if (STYLES[i].key === key) return STYLES[i].label;
+    return '✨ 全部';
+  }
+
+  function generateOne() {
+    var fn = pickFn();
+    var name = fn();
+    // 避免立刻重复
+    for (var t = 0; t < 5 && name === lastName; t++) name = fn();
+    return name;
+  }
+  var lastName = '';
+
+  /* ---------------- 状态 ---------------- */
+  var batchMode = false;
+  var favs = [];
+  try {
+    favs = JSON.parse(localStorage.getItem('catNamerFavs') || '[]');
+  } catch (e) { favs = []; }
+  if (!Array.isArray(favs)) favs = [];
+
+  function saveFavs() {
+    try { localStorage.setItem('catNamerFavs', JSON.stringify(favs)); } catch (e) {}
+  }
+  function isFav(name) {
+    for (var i = 0; i < favs.length; i++) if (favs[i].name === name) return true;
+    return false;
+  }
+
+  /* ---------------- DOM ---------------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var nameText = $('nameText'), styleTag = $('styleTag'), catEmoji = $('catEmoji');
+
+  function renderSingle() {
+    var name = generateOne();
+    lastName = name;
+    nameText.textContent = name;
+    styleTag.textContent = styleLabel(currentStyle);
+    catEmoji.textContent = pick(CAT_EMOJI);
+    nameText.classList.remove('pop');
+    void nameText.offsetWidth; // 重新触发动画
+    nameText.classList.add('pop');
+    updateFavBtn();
+  }
+
+  function updateFavBtn() {
+    $('btnFav').textContent = isFav(lastName) ? '💗 已收藏' : '💖 收藏';
+    $('btnFav').classList.toggle('liked', isFav(lastName));
+  }
+
+  function renderBatch() {
+    var seen = {}, list = [], tries = 0;
+    while (list.length < 5 && tries < 80) {
+      tries++;
+      var name = generateOne();
+      if (name === lastName || seen[name]) continue;
+      seen[name] = true;
+      list.push({ name: name, tag: styleLabel(currentStyle) });
+    }
+    var box = $('batchList');
+    box.innerHTML = '';
+    list.forEach(function (item) {
+      var div = document.createElement('div');
+      div.className = 'batch-item';
+      var bn = document.createElement('span');
+      bn.className = 'bn';
+      bn.textContent = item.name;
+      var bt = document.createElement('span');
+      bt.className = 'bt';
+      bt.textContent = item.tag.replace(/^[^\s]+\s/, '');
+      var copyBtn = document.createElement('button');
+      copyBtn.className = 'mini-btn';
+      copyBtn.textContent = '📋';
+      copyBtn.title = '复制';
+      var favBtn = document.createElement('button');
+      favBtn.className = 'mini-btn fav';
+      favBtn.textContent = isFav(item.name) ? '💗' : '🤍';
+      favBtn.title = '收藏';
+      div.appendChild(bn); div.appendChild(bt); div.appendChild(copyBtn); div.appendChild(favBtn);
+      div.addEventListener('click', function (e) {
+        if (e.target !== copyBtn && e.target !== favBtn) copyText(item.name);
+      });
+      copyBtn.addEventListener('click', function (e) { e.stopPropagation(); copyText(item.name); });
+      favBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleFav(item.name);
+        favBtn.textContent = isFav(item.name) ? '💗' : '🤍';
+      });
+      box.appendChild(div);
+    });
+  }
+
+  /* ---------------- 复制 ---------------- */
+  function copyText(t) {
+    var ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { toast('已复制：「' + t + '」'); });
+      return;
+    }
+    toast(ok ? '已复制：「' + t + '」' : '复制失败，长按名字手动复制吧～');
+  }
+
+  /* ---------------- 收藏 ---------------- */
+  function toggleFav(name) {
+    var idx = -1;
+    for (var i = 0; i < favs.length; i++) if (favs[i].name === name) { idx = i; break; }
+    if (idx >= 0) { favs.splice(idx, 1); toast('已取消收藏'); }
+    else {
+      favs.unshift({ name: name, tag: styleLabel(currentStyle) });
+      toast('💗 收藏成功！');
+    }
+    saveFavs();
+    renderFavs();
+    updateFavBtn();
+  }
+
+  function renderFavs() {
+    var list = $('favList'), empty = $('favEmpty');
+    $('favCount').textContent = favs.length ? '(' + favs.length + ')' : '';
+    list.innerHTML = '';
+    if (!favs.length) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    favs.forEach(function (item, i) {
+      var div = document.createElement('div');
+      div.className = 'fav-item';
+      var fn = document.createElement('span');
+      fn.className = 'fn';
+      fn.textContent = '🐾 ' + item.name;
+      var fx = document.createElement('button');
+      fx.className = 'fx';
+      fx.textContent = '✕';
+      fx.title = '删除';
+      div.appendChild(fn); div.appendChild(fx);
+      div.addEventListener('click', function (e) {
+        if (e.target !== fx) copyText(item.name);
+      });
+      fx.addEventListener('click', function (e) {
+        e.stopPropagation();
+        favs.splice(i, 1);
+        saveFavs();
+        renderFavs();
+        updateFavBtn();
+        toast('已删除');
+      });
+      list.appendChild(div);
+    });
+  }
+
+  /* ---------------- Toast ---------------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1600);
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  function buildChips() {
+    var box = $('chips');
+    STYLES.forEach(function (s) {
+      var c = document.createElement('button');
+      c.className = 'chip' + (s.key === currentStyle ? ' active' : '');
+      c.textContent = s.label;
+      c.addEventListener('click', function () {
+        currentStyle = s.key;
+        var cs = box.children;
+        for (var i = 0; i < cs.length; i++) cs[i].classList.remove('active');
+        c.classList.add('active');
+        refresh();
+      });
+      box.appendChild(c);
+    });
+  }
+
+  function refresh() {
+    if (batchMode) renderBatch(); else renderSingle();
+  }
+
+  $('btnRandom').addEventListener('click', function () {
+    var icon = $('btnIcon');
+    icon.classList.remove('spin');
+    void icon.offsetWidth;
+    icon.classList.add('spin');
+    refresh();
+  });
+
+  $('btnCopy').addEventListener('click', function () { copyText(lastName); });
+  $('btnFav').addEventListener('click', function () { if (lastName) toggleFav(lastName); });
+
+  $('batchToggle').addEventListener('click', function () {
+    batchMode = !batchMode;
+    this.textContent = batchMode ? '🐾 批量模式已开启（一次5只）' : '🐾 一次来5只（批量模式）';
+    this.classList.toggle('on', batchMode);
+    $('singleCard').style.display = batchMode ? 'none' : '';
+    refresh();
+  });
+
+  // 点名字也能复制
+  nameText.addEventListener('click', function () { if (lastName) copyText(lastName); });
+
+  $('btnClear').addEventListener('click', function () {
+    if (!favs.length) return;
+    favs = [];
+    saveFavs();
+    renderFavs();
+    updateFavBtn();
+    toast('收藏已清空');
+  });
+
+  /* ---------------- 启动 ---------------- */
+  buildChips();
+  renderSingle();
+  renderFavs();
+})();
+</script>
+</body>
+</html>
